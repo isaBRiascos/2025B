@@ -1,0 +1,166 @@
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+
+// ClaseArtista
+class Artista {
+    String nombre;
+
+    public Artista(String n) {
+        nombre = n;
+    }
+
+    public String toString() {
+        return nombre;
+    }
+}
+
+//ClaseCanción
+class Cancion {
+    String nombre;
+    Artista artista;
+
+    public Cancion(String n, Artista a) {
+        nombre = n;
+        artista = a;
+    }
+
+    public String toString() {
+        return nombre + " - " + artista.nombre;
+    }
+}
+
+// ClaseLista
+class Lista {
+    String nombre;
+    ArrayList<Cancion> canciones;
+
+    public Lista(String n) {
+        nombre = n;
+        canciones = new ArrayList<>();
+    }
+
+    public String toString() {
+        return nombre;
+    }
+}
+
+// Programa Principal
+public class GestorMusicaBasico extends JFrame {
+
+    // Listasdatos
+    ArrayList<Artista> artistas = new ArrayList<>();
+    ArrayList<Cancion> canciones = new ArrayList<>();
+    ArrayList<Lista> listas = new ArrayList<>();
+
+    // Modelos para mostrar en interfaz
+    DefaultListModel<Artista> modeloArtistas = new DefaultListModel<>();
+    DefaultListModel<Cancion> modeloCanciones = new DefaultListModel<>();
+    DefaultListModel<Lista> modeloListas = new DefaultListModel<>();
+
+    public GestorMusicaBasico() {
+
+        setTitle("Mi Gestor de Música");
+        setSize(800, 500);
+        setLayout(new GridLayout(1, 3));
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+
+        // Paneles
+        add(panelListas());
+        add(panelArtistas());
+        add(panelCanciones());
+
+        setVisible(true);
+    }
+
+    //Paneldelistas
+    public JPanel panelListas() {
+        JPanel p = new JPanel();
+        p.setLayout(new BorderLayout());
+        p.setBorder(BorderFactory.createTitledBorder("Listas"));
+
+        JList<Lista> listaListas = new JList<>(modeloListas);
+        p.add(new JScrollPane(listaListas), BorderLayout.CENTER);
+
+        JButton boton = new JButton("Crear Lista");
+        boton.addActionListener(e -> {
+            String n = JOptionPane.showInputDialog("Nombre lista:");
+            if (n != null && !n.equals("")) {
+                Lista l = new Lista(n);
+                listas.add(l);
+                modeloListas.addElement(l);
+            }
+        });
+
+        p.add(boton, BorderLayout.SOUTH);
+        return p;
+    }
+
+    // Panelartistas 
+    public JPanel panelArtistas() {
+        JPanel p = new JPanel();
+        p.setLayout(new BorderLayout());
+        p.setBorder(BorderFactory.createTitledBorder("Artistas"));
+
+        JList<Artista> listaArt = new JList<>(modeloArtistas);
+        p.add(new JScrollPane(listaArt), BorderLayout.CENTER);
+
+        JButton boton = new JButton("Crear Artista");
+        boton.addActionListener(e -> {
+            String n = JOptionPane.showInputDialog("Nombre artista:");
+            if (n != null && !n.equals("")) {
+                Artista a = new Artista(n);
+                artistas.add(a);
+                modeloArtistas.addElement(a);
+            }
+        });
+
+        p.add(boton, BorderLayout.SOUTH);
+        return p;
+    }
+
+    // Panelcanciones
+    public JPanel panelCanciones() {
+        JPanel p = new JPanel();
+        p.setLayout(new BorderLayout());
+        p.setBorder(BorderFactory.createTitledBorder("Canciones"));
+
+        JList<Cancion> listaC = new JList<>(modeloCanciones);
+        p.add(new JScrollPane(listaC), BorderLayout.CENTER);
+
+        JButton boton = new JButton("Crear Canción");
+        boton.addActionListener(e -> {
+
+            if (artistas.size() == 0) {
+                JOptionPane.showMessageDialog(null, "Primero cree un artista");
+                return;
+            }
+
+            String nom = JOptionPane.showInputDialog("Nombre canción:");
+            if (nom == null || nom.equals("")) return;
+
+            Artista a = (Artista) JOptionPane.showInputDialog(
+                    null,
+                    "Seleccione artista",
+                    "Artista",
+                    JOptionPane.PLAIN_MESSAGE,
+                    null,
+                    artistas.toArray(),
+                    artistas.get(0)
+            );
+
+            Cancion c = new Cancion(nom, a);
+            canciones.add(c);
+            modeloCanciones.addElement(c);
+        });
+
+        p.add(boton, BorderLayout.SOUTH);
+
+        return p;
+    }
+
+    // Main 
+    public static void main(String[] args) {
+        new GestorMusicaBasico();
+    }
+}
